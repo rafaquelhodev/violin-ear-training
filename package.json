@@ -1,0 +1,25 @@
+{
+  "name": "vanilla-js-boilerplate",
+  "version": "1.0.0",
+  "description": "A modern vanilla JavaScript boilerplate project",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000",
+    "build": "echo 'No build step required for vanilla JS'",
+    "test": "echo 'Add your test script here'",
+    "lint": "echo 'Add your linter configuration here'"
+  },
+  "keywords": [
+    "vanilla",
+    "javascript",
+    "boilerplate",
+    "frontend",
+    "es6"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}

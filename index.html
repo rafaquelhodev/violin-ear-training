@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanilla JS Boilerplate</title>
+    <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="container">
+                <h1>Vanilla JS Boilerplate</h1>
+                <p class="subtitle">A modern foundation for vanilla JavaScript projects</p>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Violin Intonation Game Section -->
+            <section class="violin-game">
+                <div class="container">
+                    <h2>🎻 Violin Intonation Game</h2>
+                    <button id="playNoteBtn" class="btn btn-primary">Play Song</button>
+                    <div id="violinControls" style="display:none; margin-top: 1em;">
+                        <p>Was it:</p>
+                        <button id="flatBtn" class="btn btn-secondary">Flat</button>
+                        <button id="tuneBtn" class="btn btn-secondary">In Tune</button>
+                        <button id="sharpBtn" class="btn btn-secondary">Sharp</button>
+                    </div>
+                    <div id="replayControls" style="display:none; margin-top: 1em;">
+                        <button id="replayOriginalBtn" class="btn btn-tertiary">🔁 Listen to Original Again</button>
+                        <button id="replayModifiedBtn" class="btn btn-tertiary">🔁 Listen to Modified Again</button>
+                    </div>
+                    <h3 id="violinResult" style="margin-top:1em;"></h3>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2026 Vanilla JS Boilerplate. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>
