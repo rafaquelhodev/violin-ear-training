@@ -20,6 +20,14 @@
             <section class="violin-game">
                 <div class="container">
                     <h2>🎻 Violin Intonation Game</h2>
+                    <div style="margin-bottom: 1em;">
+                        <label for="modeSelect" style="font-weight:600;">Mode:</label>
+                        <select id="modeSelect" class="btn btn-tertiary" style="min-width:100px;">
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
                     <button id="playNoteBtn" class="btn btn-primary">Play Song</button>
                     <div id="violinControls" style="display:none; margin-top: 1em;">
                         <p>Was it:</p>
@@ -27,9 +35,10 @@
                         <button id="tuneBtn" class="btn btn-secondary">In Tune</button>
                         <button id="sharpBtn" class="btn btn-secondary">Sharp</button>
                     </div>
-                    <div id="replayControls" style="display:none; margin-top: 1em;">
+                    <div id="replayControls" style="display:none; margin-top: 1em; flex-direction: column; align-items: center; gap: 0.75em;">
                         <button id="replayOriginalBtn" class="btn btn-tertiary">🔁 Listen to Original Again</button>
                         <button id="replayModifiedBtn" class="btn btn-tertiary">🔁 Listen to Modified Again</button>
+                        <button id="reviewAnswerBtn" class="btn btn-tertiary">🔍 Review Answer</button>
                     </div>
                     <h3 id="violinResult" style="margin-top:1em;"></h3>
                 </div>

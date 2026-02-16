@@ -5,6 +5,14 @@ let baseFreq = 493.88; // B4
 let originalSequence = [];
 let modifiedSequence = [];
 let modificationType = null; // 'flat', 'sharp', or 'tune'
+let currentMode = 'easy';
+let affectedIndices = []; // Track affected indices globally
+
+const CONFIG = {
+    easy: { cents: {min: 20, max: 30}, noteCount: 3 },
+    medium: { cents: {min: 10, max: 20}, noteCount: 4 },
+    hard: { cents: {min: 5, max: 10}, noteCount: 5 },
+}
 
 function violinTone(freq, duration = 1.0, offset = 0) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -42,7 +50,7 @@ function getRandomSequence(length) {
     });
 }
 
-function getModifiedSequence(seq, type) {
+function getModifiedSequence(seq, type, centsRange) {
     // type: 'flat', 'sharp', 'tune'
     let indices = [];
     let n = Math.random() < 0.5 ? 1 : 2;
@@ -50,7 +58,15 @@ function getModifiedSequence(seq, type) {
         let idx = Math.floor(Math.random() * seq.length);
         if (!indices.includes(idx)) indices.push(idx);
     }
-    let cents = type === 'flat' ? -20 : type === 'sharp' ? 20 : 0;
+    affectedIndices = indices; // Store globally for review answer
+    let cents = 0;
+    if (type === 'flat') {
+        cents = -(
+            centsRange.min + Math.random() * (centsRange.max - centsRange.min)
+        );
+    } else if (type === 'sharp') {
+        cents = centsRange.min + Math.random() * (centsRange.max - centsRange.min);
+    }
     return seq.map((freq, i) => indices.includes(i) ? freq * Math.pow(2, cents / 1200) : freq);
 }
 
@@ -64,13 +80,16 @@ function playSequence(seq, cb) {
 }
 
 function startGame() {
-    // 1. Generate sequence length (3-5)
-    let len = 3 + Math.floor(Math.random() * 3);
+    // Get mode from selector
+    const modeSelect = document.getElementById("modeSelect");
+    currentMode = modeSelect ? modeSelect.value : 'easy';
+    const config = CONFIG[currentMode];
+    let len = config.noteCount;
     originalSequence = getRandomSequence(len);
     // 2. Randomly pick modification type
     let types = ['flat', 'sharp', 'tune'];
     modificationType = types[Math.floor(Math.random() * types.length)];
-    modifiedSequence = getModifiedSequence(originalSequence, modificationType);
+    modifiedSequence = getModifiedSequence(originalSequence, modificationType, config.cents);
     // 3. Play original, then modified
     document.getElementById("violinResult").innerText = "Listen to the original sequence...";
 
@@ -79,13 +98,19 @@ function startGame() {
     // setup replay buttons visibility
     document.getElementById("replayControls").style.display = "none";
 
+    // Always hide the review button at the start
+    const reviewBtn = document.getElementById("reviewAnswerBtn");
+    if (reviewBtn) {
+        reviewBtn.style.display = 'none';
+    }
+
     playSequence(originalSequence, () => {
         document.getElementById("violinResult").innerText = "Now listen to the new version...";
         setTimeout(() => {
             playSequence(modifiedSequence, () => {
                 document.getElementById("violinResult").innerText = "Was the new version more flat, sharp, or in tune?";
                 document.getElementById("violinControls").style.display = "block";
-                document.getElementById("replayControls").style.display = "block";
+                document.getElementById("replayControls").style.display = "flex";
             });
         }, 800);
     });
@@ -93,12 +118,22 @@ function startGame() {
 
 function checkAnswer(guess) {
     let correct = guess === modificationType;
+    const reviewBtn = document.getElementById("reviewAnswerBtn");
+    document.getElementById("violinControls").style.display = "none";
+    document.getElementById("replayControls").style.display = "block"; // Always show replay controls after answer
+
+    console.log("Modification type:", modificationType);
+    if (modificationType === 'flat' || modificationType === 'sharp') {
+        reviewBtn.style.display = 'inline-block';
+    } else {
+        reviewBtn.style.display = 'none';
+    }
+
     if (correct) {
         document.getElementById("violinResult").innerText = "✅ Correct!";
     } else {
         document.getElementById("violinResult").innerText = `❌ Try again! (It was ${modificationType})`;
     }
-    document.getElementById("violinControls").style.display = "none";
 }
 
 // Add a button to listen to the original sequence again
@@ -108,45 +143,59 @@ export function setupViolinGame() {
     const flatBtn = document.getElementById("flatBtn");
     const tuneBtn = document.getElementById("tuneBtn");
     const sharpBtn = document.getElementById("sharpBtn");
-    // let replayBtn = document.getElementById("replayOriginalBtn");
-    // if (!replayBtn) {
-    //     // Create the button if it doesn't exist
-    //     replayBtn = document.createElement('button');
-    //     replayBtn.id = 'replayOriginalBtn';
-    //     replayBtn.className = 'btn btn-tertiary';
-    //     replayBtn.textContent = '🔁 Listen to Original Again';
-    //     const controls = document.getElementById("violinControls");
-    //     if (controls) controls.appendChild(replayBtn);
-    // }
-    // let replayModifiedBtn = document.getElementById("replayModifiedBtn");
-    // if (!replayModifiedBtn) {
-    //     // Create the button if it doesn't exist
-    //     replayModifiedBtn = document.createElement('button');
-    //     replayModifiedBtn.id = 'replayModifiedBtn';
-    //     replayModifiedBtn.className = 'btn btn-tertiary';
-    //     replayModifiedBtn.textContent = '🔁 Listen to Modified Again';
-    //     const controls = document.getElementById("violinControls");
-    //     if (controls) controls.appendChild(replayModifiedBtn);
-    // }
+    const replayOriginalBtn = document.getElementById("replayOriginalBtn");
+    const replayModifiedBtn = document.getElementById("replayModifiedBtn");
+    const reviewBtn = document.getElementById("reviewAnswerBtn");
+    const modeSelect = document.getElementById("modeSelect");
+    if (modeSelect) {
+        modeSelect.addEventListener('change', (e) => {
+            currentMode = e.target.value;
+        });
+    }
     if (!playBtn || !flatBtn || !tuneBtn || !sharpBtn) return;
     playBtn.addEventListener("click", startGame);
     flatBtn.addEventListener("click", () => checkAnswer("flat"));
     tuneBtn.addEventListener("click", () => checkAnswer("tune"));
     sharpBtn.addEventListener("click", () => checkAnswer("sharp"));
-    // replayBtn.addEventListener("click", () => {
-    //     if (originalSequence.length > 0) {
-    //         document.getElementById("violinResult").innerText = "Replaying original sequence...";
-    //         playSequence(originalSequence, () => {
-    //             document.getElementById("violinResult").innerText = "Was the new version more flat, sharp, or in tune?";
-    //         });
-    //     }
-    // });
-    // replayModifiedBtn.addEventListener("click", () => {
-    //     if (modifiedSequence.length > 0) {
-    //         document.getElementById("violinResult").innerText = "Replaying modified sequence...";
-    //         playSequence(modifiedSequence, () => {
-    //             document.getElementById("violinResult").innerText = "Was the new version more flat, sharp, or in tune?";
-    //         });
-    //     }
-    // });
+    replayOriginalBtn.addEventListener("click", () => {
+        if (originalSequence.length > 0) {
+            document.getElementById("violinResult").innerText = "Replaying original sequence...";
+            playSequence(originalSequence, () => {
+                document.getElementById("violinResult").innerText = "Was the new version more flat, sharp, or in tune?";
+            });
+        }
+    });
+    replayModifiedBtn.addEventListener("click", () => {
+        if (modifiedSequence.length > 0) {
+            document.getElementById("violinResult").innerText = "Replaying modified sequence...";
+            playSequence(modifiedSequence, () => {
+                document.getElementById("violinResult").innerText = "Was the new version more flat, sharp, or in tune?";
+            });
+        }
+    });
+    if (reviewBtn) {
+        reviewBtn.addEventListener("click", () => {
+            
+            if (modificationType === 'tune') return;
+            let i = 0;
+            function playNext() {
+                if (i >= affectedIndices.length) {
+                    document.getElementById("violinResult").innerText = "Review finished.";
+                    return;
+                }
+                const idx = affectedIndices[i];
+                document.getElementById("violinResult").innerText = `Original note (${idx + 1})`;
+                violinTone(originalSequence[idx], 1.0, 0);
+                setTimeout(() => {
+                    document.getElementById("violinResult").innerText = `${modificationType.charAt(0).toUpperCase() + modificationType.slice(1)} note (${idx + 1})`;
+                    violinTone(modifiedSequence[idx], 1.0, 0);
+                    setTimeout(() => {
+                        i++;
+                        playNext();
+                    }, 1200);
+                }, 1200);
+            }
+            playNext();
+        });
+    }
 }
